@@ -226,7 +226,6 @@
         <div class="px-5 mt-5 flex justify-between items-center gap-2">
           <h3 class="font-bold text-base text-slate-900">Pensées partagées</h3>
           <div class="flex items-center gap-2">
-            <!-- Apparaît uniquement quand le décompte est terminé -->
             <button id="btn-clear-thoughts-home" onclick="clearAllThoughts()" class="hidden tap-bounce bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1">
               <i class="fas fa-broom text-[10px]"></i> Vider
             </button>
@@ -337,7 +336,6 @@
               <p class="text-[11px] text-slate-400">Pensées de la période en cours</p>
             </div>
 
-            <!-- Bouton visible UNIQUEMENT quand le décompte est terminé -->
             <button id="btn-clear-thoughts-souvenirs" onclick="clearAllThoughts()" class="hidden tap-bounce bg-rose-500 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm hover:bg-rose-600 transition flex items-center gap-1.5 shrink-0">
               <i class="fas fa-broom text-xs"></i> Vider les pensées
             </button>
@@ -690,6 +688,7 @@
     let partnerFcmToken = "";
     let initialPingLoaded = false;
     let usersUnsubscribe = null;
+    let lastRenderedDaysKey = null;
 
     window.appState = {
       userProfile: { name: "", phone: "", teleportUsedForTarget: "", mood: "", fcmToken: "" },
@@ -1336,55 +1335,6 @@
       window.updateCountdown();
     };
 
-    window.updateCountdown = () => {
-      const now = Date.now();
-      const target = new Date(window.appState.sharedData.targetDate || now).getTime();
-      const start = new Date(window.appState.sharedData.startDate || (now - 3*24*60*60*1000)).getTime();
-
-      const rawDiff = target - now;
-      const isFinished = rawDiff <= 0;
-      const diff = Math.max(0, rawDiff);
-
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-  const secs = Math.floor((diff % (1000 * 60)) / 1000);
-
-  const nowObj = new Date(now);
-  const startToday = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
-  const targetObj = new Date(target);
-  const startTarget = new Date(targetObj.getFullYear(), targetObj.getMonth(), targetObj.getDate());
-  const dodos = isFinished ? 0 : Math.max(0, Math.round((startTarget - startToday) / (1000 * 60 * 60 * 24)));
-
-  document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
-  document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
-  document.getElementById('cd-mins').innerText = String(mins).padStart(2, '0');
-  document.getElementById('cd-secs').innerText = String(secs).padStart(2, '0');
-
-  document.getElementById('stat-dodos').innerText = dodos;
-  document.getElementById('dodos-badge').innerText = `${dodos} dodo${dodos > 1 ? 's' : ''}`;
-
-  const sleepsEl = document.getElementById('sleeps-summary');
-  if (isFinished) {
-    sleepsEl.innerText = "C'est l'heure des retrouvailles ! 🎉💖";
-  } else {
-    sleepsEl.innerText = `Plus que ${dodos} dodo${dodos > 1 ? 's' : ''} ! 🌙`;
-  }
-}
-
-      // Affichage dynamique du bouton "Vider les pensées" dès que le décompte est terminé
-      window.updateClearThoughtsButtons(isFinished);
-
-      const totalSpan = Math.max(1, target - start);
-      const elapsedSpan = Math.max(0, now - start);
-      const percent = Math.min(100, Math.max(0, Math.round((elapsedSpan / totalSpan) * 100)));
-
-      document.getElementById('calendar-progress-bar').style.width = `${percent}%`;
-      document.getElementById('calendar-progress-percent').innerText = `${percent}%`;
-
-      window.renderCalendarGrid(days, isFinished);
-
-    let lastRenderedDaysKey = null;
     window.renderCalendarGrid = (daysRemaining, isFinished) => {
       const key = `${daysRemaining}-${isFinished}`;
       if (lastRenderedDaysKey === key) return;
@@ -1425,6 +1375,54 @@
             <span class="font-bold text-[10px]">${label}</span>
           </div>`;
       }
+    };
+
+    window.updateCountdown = () => {
+      const now = Date.now();
+      const target = new Date(window.appState.sharedData.targetDate || now).getTime();
+      const start = new Date(window.appState.sharedData.startDate || (now - 3*24*60*60*1000)).getTime();
+
+      const rawDiff = target - now;
+      const isFinished = rawDiff <= 0;
+      const diff = Math.max(0, rawDiff);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      const nowObj = new Date(now);
+      const startToday = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
+      const targetObj = new Date(target);
+      const startTarget = new Date(targetObj.getFullYear(), targetObj.getMonth(), targetObj.getDate());
+      const dodos = isFinished ? 0 : Math.max(0, Math.round((startTarget - startToday) / (1000 * 60 * 60 * 24)));
+
+      document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').innerText = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').innerText = String(secs).padStart(2, '0');
+
+      document.getElementById('stat-dodos').innerText = dodos;
+      document.getElementById('dodos-badge').innerText = `${dodos} dodo${dodos > 1 ? 's' : ''}`;
+
+      const sleepsEl = document.getElementById('sleeps-summary');
+      if (isFinished) {
+        sleepsEl.innerText = "C'est l'heure des retrouvailles ! 🎉💖";
+      } else {
+        sleepsEl.innerText = `Plus que ${dodos} dodo${dodos > 1 ? 's' : ''} ! 🌙`;
+      }
+
+      // Affichage dynamique du bouton "Vider les pensées" dès que le décompte est terminé
+      window.updateClearThoughtsButtons(isFinished);
+
+      const totalSpan = Math.max(1, target - start);
+      const elapsedSpan = Math.max(0, now - start);
+      const percent = Math.min(100, Math.max(0, Math.round((elapsedSpan / totalSpan) * 100)));
+
+      document.getElementById('calendar-progress-bar').style.width = `${percent}%`;
+      document.getElementById('calendar-progress-percent').innerText = `${percent}%`;
+
+      window.renderCalendarGrid(days, isFinished);
     };
 
     window.generateRandomSweetMessage = () => {
