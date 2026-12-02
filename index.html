@@ -1345,24 +1345,32 @@
       const isFinished = rawDiff <= 0;
       const diff = Math.max(0, rawDiff);
 
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const secs = Math.floor((diff % (1000 * 60)) / 1000);
 
-      document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
-      document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
-      document.getElementById('cd-mins').innerText = String(mins).padStart(2, '0');
-      document.getElementById('cd-secs').innerText = String(secs).padStart(2, '0');
-      document.getElementById('stat-dodos').innerText = days;
-      document.getElementById('dodos-badge').innerText = `${days} dodo${days > 1 ? 's' : ''}`;
+  const nowObj = new Date(now);
+  const startToday = new Date(nowObj.getFullYear(), nowObj.getMonth(), nowObj.getDate());
+  const targetObj = new Date(target);
+  const startTarget = new Date(targetObj.getFullYear(), targetObj.getMonth(), targetObj.getDate());
+  const dodos = isFinished ? 0 : Math.max(0, Math.round((startTarget - startToday) / (1000 * 60 * 60 * 24)));
 
-      const sleepsEl = document.getElementById('sleeps-summary');
-      if (isFinished) {
-        sleepsEl.innerText = "C'est l'heure des retrouvailles ! 🎉💖";
-      } else {
-        sleepsEl.innerText = `Plus que ${days} dodo${days > 1 ? 's' : ''} ! 🌙`;
-      }
+  document.getElementById('cd-days').innerText = String(days).padStart(2, '0');
+  document.getElementById('cd-hours').innerText = String(hours).padStart(2, '0');
+  document.getElementById('cd-mins').innerText = String(mins).padStart(2, '0');
+  document.getElementById('cd-secs').innerText = String(secs).padStart(2, '0');
+
+  document.getElementById('stat-dodos').innerText = dodos;
+  document.getElementById('dodos-badge').innerText = `${dodos} dodo${dodos > 1 ? 's' : ''}`;
+
+  const sleepsEl = document.getElementById('sleeps-summary');
+  if (isFinished) {
+    sleepsEl.innerText = "C'est l'heure des retrouvailles ! 🎉💖";
+  } else {
+    sleepsEl.innerText = `Plus que ${dodos} dodo${dodos > 1 ? 's' : ''} ! 🌙`;
+  }
+}
 
       // Affichage dynamique du bouton "Vider les pensées" dès que le décompte est terminé
       window.updateClearThoughtsButtons(isFinished);
